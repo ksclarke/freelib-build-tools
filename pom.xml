@@ -484,8 +484,8 @@
           <plugin>
             <artifactId>maven-checkstyle-plugin</artifactId>
             <configuration>
-              <suppressionsLocation>freelib-resources/src/main/resources/checkstyle/checkstyle-suppressions.xml</suppressionsLocation>
-              <configLocation>freelib-resources/src/main/resources/checkstyle/checkstyle.xml</configLocation>
+              <suppressionsLocation>${project.basedir}/freelib-resources/src/main/resources/checkstyle/checkstyle-suppressions.xml</suppressionsLocation>
+              <configLocation>${project.basedir}/freelib-resources/src/main/resources/checkstyle/checkstyle.xml</configLocation>
             </configuration>
           </plugin>
         </plugins>
