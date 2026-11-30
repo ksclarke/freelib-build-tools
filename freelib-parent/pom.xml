@@ -302,7 +302,7 @@
       <id>code-analysis</id>
       <activation>
         <file>
-          <exists>../freelib-resources</exists>
+          <exists>${project.basedir}/../freelib-resources</exists>
         </file>
       </activation>
       <build>
