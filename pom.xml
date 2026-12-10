@@ -114,6 +114,7 @@
           <configuration>
             <updatePomFile>true</updatePomFile>
             <flattenMode>resolveCiFriendliesOnly</flattenMode>
+            <outputDirectory>${project.basedir}</outputDirectory>
           </configuration>
           <executions>
             <execution>
@@ -449,6 +450,9 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>flatten-maven-plugin</artifactId>
+        <configuration>
+          <outputDirectory>${project.basedir}</outputDirectory>
+        </configuration>
       </plugin>
       <!-- This plugin runs any tests found in the project -->
       <plugin>
