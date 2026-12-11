@@ -5,6 +5,9 @@ on:
   release:
     types: [ published ]
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     name: Maven Artifact Publisher
@@ -14,8 +17,6 @@ jobs:
         java: [ "21" ]
         maven: [ "3.9.16" ]
         jdk: [ "temurin" ]
-    env:
-      AUTORELEASE_ARTIFACT: ${{ secrets.AUTORELEASE_ARTIFACT }}
     steps:
       - name: Check out source code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,6 +27,7 @@ jobs:
           cache: maven
           distribution: ${{ matrix.jdk }}
           java-version: ${{ matrix.java }}
+          # server-id: 'github'
           server-id: central
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
