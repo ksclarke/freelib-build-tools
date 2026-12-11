@@ -2,61 +2,92 @@
 
 ### Introduction
 
-This project is comprised of two parts. The first part, `freelib-resources`, contains [Checkstyle](http://maven.apache.org/plugins/maven-checkstyle-plugin/) configuration files, Code Formatter settings for Eclipse, PMD rules, etc. The second part, `freelib-parent`, contains a set of dependencies, plugins, and other configuration options to simplify the creation of new Maven projects. The second part also makes using the first's resources much easier because it pulls them in and uses them by default when a new project is configured.
+This project is comprised of two parts. The first part, `freelib-resources`,
+contains [Checkstyle](https://maven.apache.org/plugins/maven-checkstyle-plugin/) configuration
+files, [PMD](https://maven.apache.org/plugins/maven-pmd-plugin/) rules, and Javadoc CSS. The second part,
+`freelib-parent`, contains a set of managed dependencies, plugins, Maven profiles, and other configuration options to
+simplify the creation and maintenance of Maven projects. The second part also makes using the first's resources much
+easier because it pulls them in and configures them for use by default.
 
 ### Using this project
 
-This project requires a JDK version of 21 or higher. Only the last two LTS JDK releases will be supported.
+This project requires **JDK 21 or higher** and **Maven 3.9.0 or higher**.
 
-Projects wanting to take advantage of `freelib-build-tools`' simplified configuration options can configure `freelib-parent` as their project's parent. To do this, add the following as the last element in the POM's root element:
+Projects wanting to take advantage of `freelib-build-tools`' simplified configuration options can configure
+`freelib-parent` as their project's parent. To do this, add the following to the project's `pom.xml`:
 
-    <parent>
-      <groupId>info.freelibrary</groupId>
-      <artifactId>freelib-parent</artifactId>
-      <version>${freelib.parent.version}</version>
-    </parent>
+```xml
+<parent>
+    <groupId>info.freelibrary</groupId>
+    <artifactId>freelib-parent</artifactId>
+    <version>${freelib.parent.version}</version>
+</parent>
+```
 
-Once this is done, all the configuration options in `freelib-parent`, including the resources from `freelib-resources`, will be available to the project. One can add them to the child project by referencing the plugins, etc., defined in the parent project. To see an example of how this is done, see the [FreeLib-Utils POM file](https://github.com/ksclarke/freelib-utils/blob/main/pom.xml#L127-L132).
+Once this is done, all the configuration options in `freelib-parent`, including the resources from `freelib-resources`
+(unpacked into `src/main/tools` during the build), will be available to the project. One can add them to the child
+project by referencing the plugins, dependencies, etc., defined in the parent project.
 
-Note that freelib-build-tools is primarily intended for FreeLibrary projects so some things may not be generally useful to other projects (e.g. Javadoc CSS files). Even if one does not use the freelib-build-tools project directly, there may be some tricks, tools, and conventions here that will prove useful in the creation of one's own "build tools" project.
+Several Maven profiles are also inherited from `freelib-parent`:
+
+- `release` — attaches source and Javadoc JARs, signs artifacts with GPG, and publishes to Maven Central via
+  `central-publishing-maven-plugin`.
+- `sonar` — configures JaCoCo and `sonar-maven-plugin` for SonarCloud analysis.
+- `versions`, `dependencies`, and `plugins` — check for stable property, dependency, and plugin updates during
+  `validate` via `versions-maven-plugin`.
+- `java21`–`java27` — activate automatically based on the active JDK to set `maven.compiler.release`, PMD `targetJdk`,
+  and Javadoc JDK API links.
+
+Note that `freelib-build-tools` is primarily intended for FreeLibrary projects, so some things may not be generally
+useful to other projects (e.g., Javadoc CSS files). Even if one does not use the `freelib-build-tools` project directly,
+there may be some tricks, tools, and conventions here that will prove useful in the creation of one's own "build tools"
+project.
 
 ### Deploying with freelib-build-tools
 
-This project now uses the [action-maven-publish](https://github.com/marketplace/actions/action-maven-publish) GitHub Action. When I switched from using Travis to GitHub Actions, I found this Action, and since it does everything my bespoke release scripts were doing, I dumped my scripts and started using it instead. The Action's author has a [Deployment Setup](https://github.com/samuelmeuli/action-maven-publish/blob/master/docs/deployment-setup.md) guide that you can use to take advantage of this project's Action configurations if you want.
+Artifacts are published to Maven Central using Sonatype's `central-publishing-maven-plugin` and signed with
+`maven-gpg-plugin` (using the Bouncy Castle `bc` signer) via the `release` profile. Releases use `flatten-maven-plugin`
+with the `revision` property so that the version can be supplied dynamically at release time:
 
-There are several build variables that can be set as Secrets in your project's GitHub configuration:
+```bash
+mvn -B clean deploy -Prelease -Drevision=1.0.0
+```
 
-Secret and value                   | Optional?
------------------------------------|------------------------------------
-SKIP_JAR_DEPLOYMENT="[boolean]"    | yes
-AUTO_PR_APPROVAL="[boolean]"       | yes
-BUILD_PROFILES="[string]"          | yes
-BUILD_PROPERTIES="[string]"        | yes
-SONATYPE_USERNAME="[string]"       | when using SKIP_JAR_DEPLOYMENT
-SONATYPE_PASSWORD="[string]"       | when using SKIP_JAR_DEPLOYMENT
-BUILD_PASSPHRASE="[string]"        | when using SKIP_JAR_DEPLOYMENT
-BUILD_KEY="[string]"               | when using SKIP_JAR_DEPLOYMENT
-ACTIONS_PAT="[token]"              | only required when using dependabot
-DOCKER_REGISTRY_ACCOUNT="[string]" | only required when using Docker
-DOCKER_USERNAME="[string]"         | only required when using Docker
-DOCKER_PASSWORD="[string]"         | only required when using Docker
+In this repository, `.github/workflows/release.yml` runs this automatically when a new GitHub Release is published,
+using `actions/setup-java` configured with `server-id: central`.
 
-If you put any secret values in the BUILD_PROPERTIES variable, you also want to add individual Secrets for those so that GitHub Actions recognizes they should not be displayed in the logs. This is a bit kludgey, but is my current workaround for having a generic Action and no support for string templates in the Maven Action.
+There are several secrets used by this project's GitHub Actions workflows:
 
-When running a build of a project that extends freelib-build-tools, a new `.github` directory will be created in the project's root. Currently, this initialization overwrites any existing Action files with the same names. So, keep that in mind before you start using freelib-build-tools.
+ Secret and value               | Optional?                              
+--------------------------------|----------------------------------------
+ `SONATYPE_USERNAME`            | required for Maven Central publishing  
+ `SONATYPE_PASSWORD`            | required for Maven Central publishing  
+ `BUILD_KEY`                    | required for signing release artifacts 
+ `BUILD_PASSPHRASE`             | required for signing release artifacts 
+ `AUTO_PR_APPROVAL="[boolean]"` | yes (enables automatic PR approval)    
 
 ### Testing Project's GitHub Actions
 
-This project uses Nektos' [Act](https://github.com/nektos/act) to test GitHub Actions locally. Act spins up a local container with the GitHub Actions environment and runs the GitHub Action in that container. For instance, to run the freelib-build-tools release Action, one would type:
+This project uses Nektos' [Act](https://github.com/nektos/act) to test GitHub Actions locally. Act spins up a local
+container with the GitHub Actions environment and runs the GitHub Action in that container. For instance, to run the
+`freelib-build-tools` release workflow, one would type:
 
-    act "release" -e freelib-resources/src/test/resources/event.json
+```bash
+act "release" -e freelib-resources/src/test/resources/event.json
+```
 
-When Act is run, it uses the `.actrc` file in this project's directory. That file references a `/etc/github/actions/secrets` file, in which environmental variables should be defined. The variables to include in this file are the same ones you'd configure as secrets when deploying on GitHub Actions.
+When Act is run, it uses the `.actrc` file in this project's directory. That file references a
+`/etc/github/actions/secrets` file, in which environment variables should be defined. The variables to include in this
+file are the same ones you'd configure as secrets when deploying on GitHub Actions.
 
-*Note:* Since updating to using commit hashes in this project's GitHub Actions, running `act` no longer works. I've submitted a ticket to request that hashes be supported.
+*Note:* Since updating to using commit hashes in this project's GitHub Actions, running `act` no longer works. I've
+submitted a ticket to request that hashes be supported.
 
 ### Contact Information
 
-If you notice something that is broken or that needs fixing, please submit a ticket to the project's [issues queue](https://github.com/ksclarke/freelib-build-tools/issues). If you have a question or a general comment about the project, please use the project's [discussion board](https://github.com/ksclarke/freelib-build-tools/discussions).
+If you notice something that is broken or that needs fixing, please submit a ticket to the
+project's [issues queue](https://github.com/ksclarke/freelib-build-tools/issues). If you have a question or a general
+comment about the project, please use the
+project's [discussion board](https://github.com/ksclarke/freelib-build-tools/discussions).
 
 Thanks for your interest in this project!
