@@ -22,7 +22,7 @@
   <scm>
     <connection>scm:git:git@github.com:ksclarke/freelib-build-tools.git</connection>
     <developerConnection>scm:git:git@github.com:ksclarke/freelib-build-tools.git</developerConnection>
-    <url>git@github.com:ksclarke/freelib-build-tools.git</url>
+    <url>https://github.com/ksclarke/freelib-build-tools</url>
   </scm>
 
   <!-- The project's issue tracking location -->
@@ -50,9 +50,6 @@
   </developers>
 
   <properties>
-    <!-- Whether artifacts should be auto-released on OSSRH -->
-    <autorelease.artifact>false</autorelease.artifact>
-
     <!-- By default, we skip the legacy site building plugin -->
     <maven.site.skip>true</maven.site.skip>
     <maven.site.deploy.skip>true</maven.site.deploy.skip>
@@ -94,6 +91,9 @@
     <!-- Character encodings for the build and reporting processes -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+    <!-- Use timestamps for artifacts published to Maven Central -->
+    <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
   </properties>
 
   <modules>
@@ -175,15 +175,7 @@
               <include>**/*FT.java</include>
               <include>**/*FfOnT.java</include>
               <include>**/*FfOffT.java</include>
-              <include>**/*IntegrationTest.java</include>
-              <include>**/*FunctionalTest.java</include>
-              <include>**/*FeatureFlagTest.java</include>
             </includes>
-            <excludes>
-              <exclude>**/*.xml</exclude>
-              <exclude>**/*.md</exclude>
-              <exclude>**/*Test.java</exclude>
-            </excludes>
           </configuration>
           <executions>
             <execution>
@@ -240,7 +232,7 @@
               <configuration>
                 <rules>
                   <requireMavenVersion>
-                    <version>[3.8.6,)</version>
+                    <version>[3.9.0,)</version>
                   </requireMavenVersion>
                 </rules>
               </configuration>
@@ -266,9 +258,6 @@
                 <destFile>${jacoco.dataFile}</destFile>
                 <propertyName>jacoco.agent.arg</propertyName>
                 <append>true</append>
-                <excludes>
-                  <exclude>src/test/java/**/*</exclude>
-                </excludes>
               </configuration>
             </execution>
             <execution>
@@ -358,7 +347,7 @@
               <ruleset>src/main/tools/pmd/ruleset.xml</ruleset>
             </rulesets>
             <!--suppress UnresolvedMavenProperty -->
-            <targetJdk>${maven.compiler.source}</targetJdk>
+            <targetJdk>${maven.compiler.release}</targetJdk>
             <format>xml</format>
             <skipEmptyReport>true</skipEmptyReport>
           </configuration>
@@ -546,7 +535,7 @@
             <artifactId>central-publishing-maven-plugin</artifactId>
             <extensions>true</extensions>
             <configuration>
-              <serverId>ossrh</serverId>
+              <autoPublish>true</autoPublish>
             </configuration>
           </plugin>
         </plugins>
@@ -611,10 +600,10 @@
             </configuration>
             <executions>
               <execution>
-                <id>display-property-updates</id>
+                <id>display-dependencies-updates</id>
                 <phase>validate</phase>
                 <goals>
-                  <goal>display-property-updates</goal>
+                  <goal>display-dependency-updates</goal>
                 </goals>
               </execution>
             </executions>
@@ -658,14 +647,5 @@
       </build>
     </profile>
   </profiles>
-
-  <!-- Locations to which to publish build artifacts -->
-  <distributionManagement>
-    <snapshotRepository>
-      <id>github</id>
-      <url>https://maven.pkg.github.com/freelibrary/jiiify-presentation</url>
-    </snapshotRepository>
-  </distributionManagement>
-
 </project>
 
