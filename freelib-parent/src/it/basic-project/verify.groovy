@@ -1,0 +1,26 @@
+assert new File(basedir, 'src/main/tools/checkstyle/checkstyle.xml').isFile()
+assert new File(basedir, 'src/main/tools/checkstyle/checkstyle-suppressions.xml').isFile()
+assert new File(basedir, 'src/main/tools/pmd/ruleset.xml').isFile()
+assert !new File(basedir, 'src/main/tools/javadocs.css').exists()
+assert new File(basedir, 'target/build-resources/javadocs.css').isFile()
+assert new File(basedir, 'target/classes/info/freelibrary/sample/Greeter.class').isFile()
+assert new File(basedir, 'target/surefire-reports/TEST-info.freelibrary.sample.GreeterTest.xml').isFile()
+assert new File(basedir, 'target/failsafe-reports/TEST-info.freelibrary.sample.GreeterIT.xml').isFile()
+assert new File(basedir, 'target/jacoco.exec').isFile()
+assert new File(basedir, 'target/site/jacoco/index.html').isFile()
+assert new File(basedir, 'target/checkstyle-result.xml').isFile()
+assert new File(basedir, 'target/pmd.xml').isFile()
+
+def apidocs = new File(basedir, 'target/reports/apidocs')
+if (!apidocs.isDirectory()) {
+    apidocs = new File(basedir, 'target/site/apidocs')
+}
+assert new File(apidocs, 'index.html').isFile()
+assert new File(apidocs, 'stylesheet.css').isFile() || new File(apidocs, 'resource-files/stylesheet.css').isFile()
+assert new File(apidocs, 'javadocs.css').isFile() || new File(apidocs, 'resource-files/javadocs.css').isFile()
+def greeterHtml = new File(apidocs, 'info/freelibrary/sample/Greeter.html')
+assert greeterHtml.isFile()
+assert greeterHtml.getText('UTF-8').contains('javadocs.css')
+
+def buildLog = new File(basedir, 'build.log').getText('UTF-8')
+assert !buildLog.contains('IOException')
