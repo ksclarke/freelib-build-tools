@@ -277,10 +277,35 @@
           <exists>${project.basedir}/../freelib-resources</exists>
         </file>
       </activation>
+      <!-- Not used by any code: it makes the reactor build freelib-resources first, even in parallel builds (e.g.,
+        mvnd), so its jar exists when the Invoker plugin installs it for the integration tests (extraArtifacts) -->
+      <dependencies>
+        <dependency>
+          <groupId>info.freelibrary</groupId>
+          <artifactId>freelib-resources</artifactId>
+          <version>${project.version}</version>
+          <scope>test</scope>
+        </dependency>
+      </dependencies>
       <build>
         <plugins>
           <plugin>
             <artifactId>maven-enforcer-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>enforce-no-snapshots</id>
+                <configuration>
+                  <rules>
+                    <requireReleaseDeps>
+                      <!-- The build-order dependency above is a snapshot whenever this project is -->
+                      <excludes>
+                        <exclude>info.freelibrary:freelib-resources</exclude>
+                      </excludes>
+                    </requireReleaseDeps>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
           </plugin>
           <plugin>
             <artifactId>maven-pmd-plugin</artifactId>
