@@ -144,15 +144,12 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <version>${maven.surefire.plugin.version}</version>
           <configuration>
-            <!-- Our integration and functional tests shouldn't be run as unit tests -->
+            <!-- Tests named for Failsafe (see its includes below) shouldn't be run as unit tests -->
             <excludes>
               <exclude>**/*IT.java</exclude>
               <exclude>**/*FT.java</exclude>
               <exclude>**/*FfOnT.java</exclude>
               <exclude>**/*FfOffT.java</exclude>
-              <exclude>**/*IntegrationTest.java</exclude>
-              <exclude>**/*FunctionalTest.java</exclude>
-              <exclude>**/*FeatureFlagTest.java</exclude>
             </excludes>
             <forkCount>3</forkCount>
             <reuseForks>false</reuseForks>
