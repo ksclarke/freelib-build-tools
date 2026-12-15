@@ -14,6 +14,7 @@
 
     <!-- Dependencies managed through this parent project -->
     <junit.version>4.13.2</junit.version>
+    <junit.jupiter.version>5.14.5</junit.jupiter.version>
     <slf4j.version>2.0.20</slf4j.version>
     <xmlunit.version>2.14.0</xmlunit.version>
     <logback.version>1.6.8</logback.version>
@@ -49,6 +50,14 @@
       </dependency>
 
       <!-- Below dependencies are only used for testing -->
+      <!-- Manages versions for all JUnit 5 artifacts (junit-jupiter-*, junit-platform-*, junit-vintage-engine) -->
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.jupiter.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
       <dependency>
         <groupId>junit</groupId>
         <artifactId>junit</artifactId>
@@ -118,17 +127,17 @@
         </plugin>
         <plugin>
           <artifactId>maven-dependency-plugin</artifactId>
+          <configuration>
+            <!-- Test engines are loaded at runtime, so dependency:analyze wrongly reports them as unused -->
+            <ignoredUnusedDeclaredDependencies>
+              <ignoredUnusedDeclaredDependency>org.junit.jupiter:junit-jupiter-engine</ignoredUnusedDeclaredDependency>
+            </ignoredUnusedDeclaredDependencies>
+          </configuration>
           <dependencies>
             <dependency>
               <groupId>org.apache.maven.shared</groupId>
               <artifactId>maven-dependency-analyzer</artifactId>
               <version>${maven.dependency.analyzer.version}</version>
-              <exclusions>
-                <exclusion>
-                  <artifactId>maven-project</artifactId>
-                  <groupId>org.apache.maven</groupId>
-                </exclusion>
-              </exclusions>
             </dependency>
           </dependencies>
           <executions>
@@ -321,24 +330,9 @@
         <jdk>[21,22)</jdk>
       </activation>
       <properties>
-        <jacoco.skip>false</jacoco.skip>
         <maven.compiler.release>21</maven.compiler.release>
         <javadocs.jdk.url>https://docs.oracle.com/en/java/javase/21/docs/api/</javadocs.jdk.url>
       </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-pmd-plugin</artifactId>
-            <configuration>
-              <targetJdk>21</targetJdk>
-              <jdkToolchain>
-                <version>[21,22)</version>
-              </jdkToolchain>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
     <profile>
       <id>java22</id>
@@ -346,24 +340,9 @@
         <jdk>[22,23)</jdk>
       </activation>
       <properties>
-        <jacoco.skip>false</jacoco.skip>
         <maven.compiler.release>22</maven.compiler.release>
         <javadocs.jdk.url>https://docs.oracle.com/en/java/javase/22/docs/api/</javadocs.jdk.url>
       </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-pmd-plugin</artifactId>
-            <configuration>
-              <targetJdk>22</targetJdk>
-              <jdkToolchain>
-                <version>[22,23)</version>
-              </jdkToolchain>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
     <profile>
       <id>java23</id>
@@ -371,24 +350,9 @@
         <jdk>[23,24)</jdk>
       </activation>
       <properties>
-        <jacoco.skip>false</jacoco.skip>
         <maven.compiler.release>23</maven.compiler.release>
         <javadocs.jdk.url>https://docs.oracle.com/en/java/javase/23/docs/api/</javadocs.jdk.url>
       </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-pmd-plugin</artifactId>
-            <configuration>
-              <targetJdk>23</targetJdk>
-              <jdkToolchain>
-                <version>[23,24)</version>
-              </jdkToolchain>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
     <profile>
       <id>java24</id>
@@ -396,24 +360,9 @@
         <jdk>[24,25)</jdk>
       </activation>
       <properties>
-        <jacoco.skip>false</jacoco.skip>
         <maven.compiler.release>24</maven.compiler.release>
         <javadocs.jdk.url>https://docs.oracle.com/en/java/javase/24/docs/api/</javadocs.jdk.url>
       </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-pmd-plugin</artifactId>
-            <configuration>
-              <targetJdk>24</targetJdk>
-              <jdkToolchain>
-                <version>[24,25)</version>
-              </jdkToolchain>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
     <profile>
       <id>java25</id>
@@ -421,24 +370,9 @@
         <jdk>[25,26)</jdk>
       </activation>
       <properties>
-        <jacoco.skip>false</jacoco.skip>
         <maven.compiler.release>25</maven.compiler.release>
         <javadocs.jdk.url>https://docs.oracle.com/en/java/javase/25/docs/api/</javadocs.jdk.url>
       </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-pmd-plugin</artifactId>
-            <configuration>
-              <targetJdk>25</targetJdk>
-              <jdkToolchain>
-                <version>[25,26)</version>
-              </jdkToolchain>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
     <profile>
       <id>java26</id>
@@ -446,24 +380,9 @@
         <jdk>[26,27)</jdk>
       </activation>
       <properties>
-        <jacoco.skip>false</jacoco.skip>
         <maven.compiler.release>26</maven.compiler.release>
         <javadocs.jdk.url>https://docs.oracle.com/en/java/javase/26/docs/api/</javadocs.jdk.url>
       </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-pmd-plugin</artifactId>
-            <configuration>
-              <targetJdk>26</targetJdk>
-              <jdkToolchain>
-                <version>[26,27)</version>
-              </jdkToolchain>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
     <profile>
       <id>java27</id>
@@ -471,24 +390,9 @@
         <jdk>[27,28)</jdk>
       </activation>
       <properties>
-        <jacoco.skip>false</jacoco.skip>
         <maven.compiler.release>27</maven.compiler.release>
         <javadocs.jdk.url>https://docs.oracle.com/en/java/javase/27/docs/api/</javadocs.jdk.url>
       </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-pmd-plugin</artifactId>
-            <configuration>
-              <targetJdk>27</targetJdk>
-              <jdkToolchain>
-                <version>[27,28)</version>
-              </jdkToolchain>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
     <profile>
       <id>sonar</id>

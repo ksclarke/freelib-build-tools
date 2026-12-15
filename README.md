@@ -7,7 +7,7 @@ contains [Checkstyle](https://maven.apache.org/plugins/maven-checkstyle-plugin/)
 files, [PMD](https://maven.apache.org/plugins/maven-pmd-plugin/) rules, and Javadoc CSS. The second part,
 `freelib-parent`, contains a set of managed dependencies, plugins, Maven profiles, and other configuration options to
 simplify the creation and maintenance of Maven projects. The second part also makes using the first's resources much
-easier because it pulls them in and configures them for use by default.
+easier because it pulls them in and configures them, so a child project only needs to declare the plugins it wants.
 
 ### Using this project
 
@@ -35,8 +35,68 @@ Several Maven profiles are also inherited from `freelib-parent`:
 - `sonar` — configures JaCoCo and `sonar-maven-plugin` for SonarCloud analysis.
 - `versions`, `dependencies`, and `plugins` — check for stable property, dependency, and plugin updates during
   `validate` via `versions-maven-plugin`.
-- `java21`–`java27` — activate automatically based on the active JDK to set `maven.compiler.release`, PMD `targetJdk`,
-  and Javadoc JDK API links.
+- `java21`–`java27` — activate automatically based on the active JDK to set `maven.compiler.release` (which PMD also
+  uses as its `targetJdk`) and Javadoc JDK API links.
+
+#### Testing
+
+`freelib-parent` manages versions for both JUnit 4 and JUnit 5, so child projects should declare their test
+dependencies without a `<version>`:
+
+- **JUnit 5:** declare the `org.junit.jupiter` artifacts you need. Their versions come from the JUnit BOM (`junit-bom`)
+  that `freelib-parent` imports. Include `junit-jupiter-engine`; without it, tests compile but never run.
+- **JUnit 4:** declare `junit:junit`.
+
+```xml
+<dependency>
+    <groupId>org.junit.jupiter</groupId>
+    <artifactId>junit-jupiter-api</artifactId>
+    <scope>test</scope>
+</dependency>
+<dependency>
+    <groupId>org.junit.jupiter</groupId>
+    <artifactId>junit-jupiter-engine</artifactId>
+    <scope>test</scope>
+</dependency>
+```
+
+Once JUnit 5 is on a project's test classpath, Surefire runs tests only through it, and any remaining JUnit 4 tests are
+silently skipped. A project migrating gradually should also declare `org.junit.vintage:junit-vintage-engine` (no
+version needed) until its JUnit 4 tests are converted.
+
+Test classes are routed by name: classes ending in `IT`, `FT`, `FfOnT`, or `FfOffT` are run by Failsafe as integration
+tests; every other test class (e.g., `*Test`) is run by Surefire as a unit test.
+
+`dependency:analyze` is configured to ignore `junit-jupiter-engine`, which it would otherwise report as unused because
+the engine is only loaded at runtime.
+
+#### Code analysis
+
+Checkstyle and PMD are opt-in: a child project runs them only if it declares `maven-checkstyle-plugin` and/or
+`maven-pmd-plugin`. Their shared configuration comes from `freelib-resources` and is put in place by
+`maven-dependency-plugin` and `maven-resources-plugin`, so declare those too (unless the project commits its own copies
+of the files under `src/main/tools`):
+
+```xml
+<build>
+    <plugins>
+        <plugin>
+            <artifactId>maven-dependency-plugin</artifactId>
+        </plugin>
+        <plugin>
+            <artifactId>maven-resources-plugin</artifactId>
+        </plugin>
+        <plugin>
+            <artifactId>maven-checkstyle-plugin</artifactId>
+        </plugin>
+        <plugin>
+            <artifactId>maven-pmd-plugin</artifactId>
+        </plugin>
+    </plugins>
+</build>
+```
+
+Both run during `verify` and fail the build on any violation.
 
 Note that `freelib-build-tools` is primarily intended for FreeLibrary projects, so some things may not be generally
 useful to other projects (e.g., Javadoc CSS files). Even if one does not use the `freelib-build-tools` project directly,
