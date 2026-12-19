@@ -1,8 +1,11 @@
-name: Maven PR Build
+name: Maven Build
 
-# We require all commits go through PR on GitHub
+# We require all commits go through PR on GitHub; builds of merges to main show whether main is stable
 on:
   pull_request:
+    branches:
+      - main
+  push:
     branches:
       - main
 
